@@ -45,6 +45,7 @@ const DEFAULT_AUDIT_RESULT_FILTERS: OperationalAuditResultFilters = {
   productSearch: '',
   unitSearch: '',
   sellerSearch: '',
+  origin: 'todos',
   status: 'todos',
   dateFrom: '',
   dateTo: '',
@@ -405,7 +406,8 @@ export function useOperationalCountAdmin() {
         !auditResultFilters.sellerSearch ||
         (result.sellerName || '').toLowerCase().includes(auditResultFilters.sellerSearch.toLowerCase());
       const matchesStatus =
-        auditResultFilters.status === 'todos' || result.resultStatus === auditResultFilters.status;
+        (auditResultFilters.status === 'todos' || result.resultStatus === auditResultFilters.status) &&
+        (auditResultFilters.origin === 'todos' || (result.origin ?? 'portal') === auditResultFilters.origin);
       const finishedAtTime = result.finishedAt ? new Date(result.finishedAt).getTime() : null;
       const matchesDateFrom =
         !auditResultFilters.dateFrom || (finishedAtTime !== null && finishedAtTime >= new Date(auditResultFilters.dateFrom).getTime());

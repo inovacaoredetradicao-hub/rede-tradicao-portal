@@ -73,6 +73,17 @@ const auditResultSelect = `
     portal_audits.payload->>'operationalAlertId',
     portal_audits.payload->>'operational_alert_id'
   ) AS "operationalAlertId",
+  -- Origem: disparada pelo portal (tem aviso) ou iniciada pelo usuario no app.
+  CASE
+    WHEN COALESCE(
+      portal_audits.payload->'session'->>'operationalAlertId',
+      portal_audits.payload->'session'->>'operational_alert_id',
+      portal_audits.payload->>'operationalAlertId',
+      portal_audits.payload->>'operational_alert_id'
+    ) IS NOT NULL THEN 'portal'
+    ELSE 'app'
+  END AS "origin",
+  COALESCE(portal_audits.payload->'session'->>'countLabel', portal_audits.payload->>'countLabel') AS "countLabel",
   COALESCE(
     -- Contagem de um unico produto: mostra o nome do produto contado de verdade,
     -- nao a classificacao do lote (evita mostrar "Conveniancia" no lugar de "Agua Mineral 500ml").

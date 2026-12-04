@@ -26,6 +26,9 @@ function describeAudit(result: OperationalAuditResult) {
     return { title: result.productName || 'Nao identificado', detail: result.unitName || result.unitId || '-' };
   }
   const where = result.unitName || result.unitId || '-';
+  if (result.origin === 'app' && result.countLabel) {
+    return { title: result.countLabel, detail: `Por conta propria · ${count} produtos · ${where}` };
+  }
   if (result.alertType === 'classification' && result.alertLabel) {
     return { title: result.alertLabel, detail: `Classificacao · ${count} produtos · ${where}` };
   }
@@ -116,7 +119,7 @@ export const OperationalAuditResultsSection: React.FC<OperationalAuditResultsSec
       </div>
 
       <Card className="border-border/60 shadow-sm">
-        <CardContent className="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-5">
+        <CardContent className="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-6">
           <Input placeholder="Filtrar por produto" value={filters.productSearch} onChange={(event) => onFiltersChange((current) => ({ ...current, productSearch: event.target.value }))} />
           <Input placeholder="Filtrar por filial" value={filters.unitSearch} onChange={(event) => onFiltersChange((current) => ({ ...current, unitSearch: event.target.value }))} />
           <Input placeholder="Filtrar por auditor" value={filters.sellerSearch} onChange={(event) => onFiltersChange((current) => ({ ...current, sellerSearch: event.target.value }))} />
@@ -124,6 +127,15 @@ export const OperationalAuditResultsSection: React.FC<OperationalAuditResultsSec
             <option value="todos">Todos os status</option>
             <option value="OK">OK</option>
             <option value="Divergente">Divergente</option>
+          </select>
+          <select
+            className="flex h-10 rounded-md border border-input bg-background px-3 text-sm"
+            value={filters.origin}
+            onChange={(event) => onFiltersChange((current) => ({ ...current, origin: event.target.value as OperationalAuditResultFilters['origin'] }))}
+          >
+            <option value="todos">Todas as origens</option>
+            <option value="portal">Disparadas pelo portal</option>
+            <option value="app">Por conta propria (app)</option>
           </select>
           <div className="grid grid-cols-2 gap-2">
             <Input type="date" value={filters.dateFrom} onChange={(event) => onFiltersChange((current) => ({ ...current, dateFrom: event.target.value }))} />
@@ -163,6 +175,11 @@ export const OperationalAuditResultsSection: React.FC<OperationalAuditResultsSec
                           {describeAudit(result).title}
                         </p>
                         <p className="text-xs text-muted-foreground">{describeAudit(result).detail}</p>
+                        {result.origin === 'app' && (
+                          <Badge variant="outline" className="mt-1 border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                            Por conta propria (app)
+                          </Badge>
+                        )}
                       </div>
                     </TableCell>
                     <TableCell>{result.sellerName || '-'}</TableCell>
@@ -221,7 +238,7 @@ export const OperationalAuditResultsSection: React.FC<OperationalAuditResultsSec
                 <Card><CardContent className="p-4"><p className="text-xs uppercase text-muted-foreground">Acuracidade</p><p className="mt-1 font-semibold">{formatPercent(selectedResult.accuracy)}</p></CardContent></Card>
                 <Card><CardContent className="p-4"><p className="text-xs uppercase text-muted-foreground">Itens</p><p className="mt-1 font-semibold">{selectedResult.totalItems}</p></CardContent></Card>
                 <Card><CardContent className="p-4"><p className="text-xs uppercase text-muted-foreground">Divergencias</p><p className="mt-1 font-semibold">{selectedResult.totalDivergences}</p></CardContent></Card>
-                <Card><CardContent className="p-4"><p className="text-xs uppercase text-muted-foreground">Disparo operacional</p><p className="mt-1 font-semibold break-all">{selectedResult.operationalAlertId || '-'}</p></CardContent></Card>
+                <Card><CardContent className="p-4"><p className="text-xs uppercase text-muted-foreground">Disparo operacional</p><p className="mt-1 font-semibold break-all">{selectedResult.operationalAlertId || (selectedResult.origin === 'app' ? 'Por conta propria (app)' : '-')}</p></CardContent></Card>
               </div>
 
               <div className="grid gap-4 md:grid-cols-3">

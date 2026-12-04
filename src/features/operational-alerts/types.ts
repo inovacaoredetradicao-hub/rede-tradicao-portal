@@ -230,6 +230,10 @@ export interface OperationalAuditResult {
   /** Tipo e nome do lote do aviso que originou a contagem (quando veio de um aviso). */
   alertType?: 'product' | 'classification' | null;
   alertLabel?: string | null;
+  /** portal = disparada pela gestao; app = iniciada pelo usuario no app. */
+  origin?: 'portal' | 'app';
+  /** Resumo informado no app na contagem por conta propria. */
+  countLabel?: string | null;
 }
 
 export interface OperationalAuditResultFilters {
@@ -237,6 +241,7 @@ export interface OperationalAuditResultFilters {
   unitSearch: string;
   sellerSearch: string;
   status: 'todos' | OperationalAuditResultStatus;
+  origin: 'todos' | 'portal' | 'app';
   dateFrom: string;
   dateTo: string;
 }
